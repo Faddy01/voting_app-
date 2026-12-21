@@ -10,6 +10,49 @@ vote (Python/Flask) --> Redis --> worker (.NET) --> PostgreSQL --> result (Node.
 
 A user votes in the `vote` web page, the vote goes into a Redis queue, the `worker` reads it and stores it in PostgreSQL, and the `result` page shows the live count.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    U([User]) -->|HTTPS| ING["Ingress<br/>TLS by cert-manager"]
+    ING -->|/vote| V["vote<br/>Python"]
+    ING -->|/result| R["result<br/>Node.js"]
+    V -->|push vote| RD[("Redis")]
+    RD -->|read vote| W["worker<br/>.NET"]
+    W -->|store vote| PG[("PostgreSQL")]
+    PG -->|read counts| R
+    SM["Prometheus<br/>ServiceMonitor"] -.->|scrapes| V
+
+    classDef user fill:#fff3cd,stroke:#b8860b,color:#333
+    classDef edge fill:#e0e7ff,stroke:#4f46e5,color:#1e1b4b
+    classDef app fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef data fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef mon fill:#f3f4f6,stroke:#6b7280,color:#374151,stroke-dasharray: 5 5
+    class U user
+    class ING edge
+    class V,R,W app
+    class RD,PG data
+    class SM mon
+```
+
+The five components run as Deployments in one namespace (`vote-app`) on an Amazon EKS cluster. The Prometheus ServiceMonitor is a manifest only; the Prometheus installation it needs is not part of this repository.
+
+## CI/CD flow
+
+```mermaid
+flowchart LR
+    G["git push<br/>to main"] --> A["GitHub Actions"]
+    A --> B["Build images<br/>vote, result, worker"]
+    B --> D["Push to Docker Hub<br/>tag = commit SHA"]
+    D --> K["kubectl apply<br/>to EKS"]
+    K --> C["Check<br/>rollout status"]
+
+    classDef step fill:#e0e7ff,stroke:#4f46e5,color:#1e1b4b
+    classDef ok fill:#dcfce7,stroke:#16a34a,color:#14532d
+    class G,A,B,D,K step
+    class C ok
+```
+
 ## What is in this repository
 
 | Path | Content |
