@@ -22,7 +22,7 @@ A user votes in the `vote` web page, the vote goes into a Redis queue, the `work
 
 ## Known limits
 
-- No live demo is linked. The repository shows how the deployment was set up.
+- The app was deployed on AWS EKS and shown live (real votes, live results) in my bootcamp project presentation. No live demo is linked now, and I have not re-deployed it since.
 - `k8s/ci-cd-pipeline.yml` is an earlier, unfinished draft (ECR based) and is not used. The working pipeline is `.github/workflows/deploy.yml`.
 - The cluster name and region in the cluster script and in the pipeline differ, so check both before reusing them.
 - No automated tests. The Prometheus ServiceMonitor expects a Prometheus installation (kube-prometheus-stack) that is not part of this repository.
