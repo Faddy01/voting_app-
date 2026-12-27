@@ -1,27 +1,25 @@
 #!/bin/bash
-# ========================================
-# Voting App Cleanup Script
-# ========================================
+# Removes only what belongs to the Voting App. It does not prune other
+# Docker images, containers or volumes on this machine.
+set -u
 
-# --- CONFIG ---
-NAMESPACE="vote-app"                  # Namespace where your app is deployed
-DOCKER_IMAGES=("vote" "result" "worker") # Your Docker images to remove
-DOCKER_USER="yourdockerhubusername"      # Docker Hub username
+NAMESPACE="vote-app"
+DOCKER_USER="${DOCKER_USER:-fawad9}"
+REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
-echo "=== STEP 1: Delete Kubernetes namespace ==="
-kubectl delete namespace $NAMESPACE --ignore-not-found
-echo "Namespace $NAMESPACE deleted (if it existed)."
+CONTEXT="$(kubectl config current-context 2>/dev/null || echo none)"
+read -r -p "Delete namespace '$NAMESPACE' on cluster context '$CONTEXT'? [y/N] " answer
+if [ "$answer" = "y" ]; then
+    kubectl delete namespace "$NAMESPACE" --ignore-not-found
+else
+    echo "Kubernetes left unchanged."
+fi
 
-echo
-echo "=== STEP 2: Prune all Docker images, containers, volumes ==="
-docker system prune -a --volumes -f
-echo "Docker environment cleaned."
+# Containers, network and anonymous volumes of this compose project only
+docker compose -f "$REPO_DIR/docker-compose.yml" down --volumes
 
-echo
-echo "=== STEP 3: Remove specific Docker images from Docker Hub username ==="
-for img in "${DOCKER_IMAGES[@]}"; do
-    docker rmi $DOCKER_USER/$img:latest 2>/dev/null || echo "$img not found locally."
+for img in vote result worker; do
+    docker rmi "$DOCKER_USER/$img:latest" 2>/dev/null || echo "Image $DOCKER_USER/$img:latest was not removed (not found or in use)."
 done
 
-echo
-echo "✅ Cleanup complete! Your cluster and local Docker environment are now clean."
+echo "Cleanup finished."
