@@ -84,4 +84,13 @@ Then open the vote page at `http://localhost:5000` and the results at `http://lo
 
 ## Author
 
-Fawad Ul Haq, Cloud and DevOps Engineer. [GitHub](https://github.com/Faddy01) · [LinkedIn](https://www.linkedin.com/in/fawad-ul-haq-9b80101b9)
+<div align="center">
+
+### Fawad Ul Haq
+
+Cloud and DevOps Engineer
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge)](https://www.linkedin.com/in/fawad-ul-haq-9b80101b9)
+[![GitHub](https://img.shields.io/badge/GitHub-Faddy01-181717?style=for-the-badge&logo=github)](https://github.com/Faddy01)
+
+</div>
