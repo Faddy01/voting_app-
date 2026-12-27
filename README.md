@@ -61,6 +61,7 @@ flowchart LR
 | `docker-compose.yml` | Local run with Redis and PostgreSQL (development passwords only) |
 | `k8s/` | Namespace, Deployments and Services for all five components, Ingress, cert-manager ClusterIssuer and Certificate (Let's Encrypt), and a Prometheus ServiceMonitor for the vote service |
 | `k8s/create-eks-cluster.sh` | Script that creates the EKS cluster and node group with eksctl, and cleans up failed CloudFormation stacks |
+| `k8s/cleanup.sh` | Removes the app namespace, containers and images again |
 | `.github/workflows/deploy.yml` | Pipeline: build the three images, push them to Docker Hub tagged with the commit SHA, then deploy to EKS with kubectl and check the rollout |
 
 ## Known limits
