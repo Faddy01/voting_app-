@@ -59,13 +59,22 @@ jobs:
             --region eu-west-1
 
       - name: Deploy to EKS
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
         run: |
+          for APP in vote result worker; do
+            sed -i "s|image: fawad9/${APP}:.*|image: ${DOCKER_USERNAME}/${APP}:${GITHUB_SHA}|" k8s/${APP}-deployment.yaml
+          done
           kubectl apply -f k8s/namespace.yaml
           kubectl apply -f k8s/redis-deployment.yaml
           kubectl apply -f k8s/postgres-deployment.yaml
           kubectl apply -f k8s/vote-deployment.yaml
           kubectl apply -f k8s/result-deployment.yaml
           kubectl apply -f k8s/worker-deployment.yaml
+          kubectl apply -f k8s/redis-services.yml
+          kubectl apply -f k8s/postgres-services.yml
+          kubectl apply -f k8s/vote-services.yml
+          kubectl apply -f k8s/result-services.yml
           kubectl apply -f k8s/ingress.yaml
 
       - name: Verify Rollout

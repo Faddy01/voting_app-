@@ -20,7 +20,7 @@ spec:
             value: "redis"
           - name: REDIS_PORT
             value: "6379"
-        image: fawad9/vote:v3.0
+        image: fawad9/vote:latest
         ports:
         - containerPort: 5000
 ---

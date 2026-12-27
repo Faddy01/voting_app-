@@ -14,9 +14,9 @@ A user votes in the `vote` web page, the vote goes into a Redis queue, the `work
 
 ```mermaid
 flowchart LR
-    U([User]) -->|HTTPS| ING["Ingress<br/>TLS by cert-manager"]
-    ING -->|/vote| V["vote<br/>Python"]
-    ING -->|/result| R["result<br/>Node.js"]
+    U([User]) -->|HTTP| ING["NGINX Ingress"]
+    ING -->|vote host| V["vote<br/>Python"]
+    ING -->|result host| R["result<br/>Node.js"]
     V -->|push vote| RD[("Redis")]
     RD -->|read vote| W["worker<br/>.NET"]
     W -->|store vote| PG[("PostgreSQL")]
@@ -67,8 +67,12 @@ flowchart LR
 
 - The app was deployed on AWS EKS and shown live (real votes, live results) in my bootcamp project presentation. No live demo is linked now, and I have not re-deployed it since.
 - `k8s/ci-cd-pipeline.yml` is an earlier, unfinished draft (ECR based) and is not used. The working pipeline is `.github/workflows/deploy.yml`.
-- The cluster name and region in the cluster script and in the pipeline differ, so check both before reusing them.
-- No automated tests. The Prometheus ServiceMonitor expects a Prometheus installation (kube-prometheus-stack) that is not part of this repository.
+- The cluster name and region in the cluster script and in the pipeline differ, so check both before reusing them. The script also deletes failed CloudFormation stacks and releases unused Elastic IPs in the whole region.
+- `k8s/ingress.yaml`, which the pipeline applies, serves plain HTTP on two host names; its TLS settings are commented out. `k8s/gateway.yaml` is an alternative Ingress with TLS that the pipeline does not apply, and the ClusterIssuer still has a placeholder email.
+- PostgreSQL has no persistent volume, so votes are lost when its pod restarts.
+- The `db-credentials` Secret is not in the repository. Create it before deploying:
+  `kubectl create secret generic db-credentials -n vote-app --from-literal=POSTGRES_USER=... --from-literal=POSTGRES_PASSWORD=...`
+- No automated tests. The ServiceMonitor needs a Prometheus installation (kube-prometheus-stack) and does not yet match the vote Service (no label or port name).
 
 ## Run locally
 
@@ -76,7 +80,7 @@ flowchart LR
 docker compose up --build
 ```
 
-The `vote` and `result` services have no published ports in the compose file yet, so add port mappings (for example `5000:80` and `5001:80`) before opening them in a browser. I have not re-tested this step in this review.
+Then open the vote page at `http://localhost:5000` and the results at `http://localhost:5001`.
 
 ## Author
 
